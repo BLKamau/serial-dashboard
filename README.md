@@ -1,6 +1,8 @@
-# Serial/Sensor Dashboard & Logger
+# SerialScope - Serial/Sensor Dashboard & Logger
 
 A cross-platform desktop application built with **PySide6** for monitoring, logging, and controlling serial devices (Arduino, STM32, ESP32, etc.). Designed for embedded developers and mechatronics engineers who need more than a basic serial monitor.
+
+**Simple Title**:SerialScope — Embedded Systems Monitoring & Data Acquisition Dashboard
 
 ## Features
 

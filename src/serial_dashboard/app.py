@@ -16,8 +16,7 @@ Dependecies:
 import sys
 
 from PySide6.QtWidgets import QApplication
-
-from serial_dashboard.ui.main_window import MainWindow
+from views.main_window import MainWindow
 
 
 # --- Main Application Entry ---
@@ -26,7 +25,7 @@ def main():
     app.setApplicationName("Serial Dashboard")
     window = MainWindow()
     window.show()
-    return app.exec() # Main app loop
+    return app.exec()  # Main app loop
 
 
 if __name__ == "__main__":
