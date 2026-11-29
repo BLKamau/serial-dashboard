@@ -11,7 +11,7 @@ Responsibilities:
     - Optional: Detect device plugin and disconnect
 
 """
-# TODO : Build the port scan function
+# TODO : Create a test_function for port_scan module
 
 import logging
 from dataclasses import dataclass
