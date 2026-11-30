@@ -11,7 +11,7 @@ Responsibilities:
     - Optional: Detect device plugin and disconnect
 
 """
-# TODO : Create a test_function for port_scan module
+# TODO : Create a test script for port_scan module
 
 import logging
 from dataclasses import dataclass
@@ -23,6 +23,8 @@ logger = logging.getLogger(__name__)
 
 @dataclass(frozen=True, slots=True)
 class PortInfo:
+    """Represents an available port and its information"""
+
     port_name: str  # short name e.g "ttyUSB1"
     device: str  # e.g "COM4" or "/dev/ttyUSB0"
     description: str = ""
@@ -33,17 +35,24 @@ class PortInfo:
 
 
 class PortScanner:
-    """Finds available serial ports and reurns them as PortInfo records"""
+    """Finds available serial ports and reruns them as PortInfo records"""
 
     def __init__(self) -> None:
         self._ports: list[PortInfo] = []
         self._last_error: str | None = None
+        self._previous_ports: list[PortInfo] = [] 
 
     @property
     def last_error(self) -> str | None:
+        """Returns message for the last error or none"""
         return self._last_error
 
     def scan_port(self) -> list[PortInfo]:
+        """Scan system for available ports.
+        
+        Returns list of discovered ports. On unexpected faluire, 
+        records the error and returns an empty list
+        """
         try:
             sys_ports = QSerialPortInfo.availablePorts()
         except RuntimeError as error:
@@ -55,7 +64,9 @@ class PortScanner:
 
         for sys_port in sys_ports:
             vendor_id = (
-                sys_port.vendorIdentifier() if sys_port.hasVendorIdentifier() else None
+                sys_port.vendorIdentifier()
+                if sys_port.hasVendorIdentifier()
+                else None
             )
 
             product_id = (
@@ -78,7 +89,7 @@ class PortScanner:
         return ports
 
     def refresh(self) -> list[PortInfo]:
-        """Scan for ports again and store the reuslt in a snapshot"""
+        """Scans for ports again and store the reuslt in a snapshot"""
         ports = self.scan_port()
         if self._last_error is not None:
             self.get_ports()
@@ -88,11 +99,11 @@ class PortScanner:
         return self.get_ports()
 
     def get_ports(self) -> list[PortInfo]:
-        """Return the current snapshot without touching the hardware"""
+        """Returns the current snapshot without touching the hardware"""
         return list(self._ports)
 
     def _handle_scan_error(self, error: Exception) -> None:
-        """Record a scan faliure without raising"""
+        """Records a detailed scan faliure without raising"""
         self._last_error = str(error) or type(error).__name__
         logger.warning(
             "Serial port scan failed: %s",
@@ -103,7 +114,7 @@ class PortScanner:
     def detect_changes(
         self,
     ) -> tuple[list[PortInfo], list[PortInfo]]:
-        """Refresh, then report what changed since the previous snapshot.
+        """Refreshs, then reports what changed since the previous snapshot.
 
         Returns:
             A tuple of (added, removed). Ports are compared by their
